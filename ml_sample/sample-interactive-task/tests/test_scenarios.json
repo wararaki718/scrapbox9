@@ -1,0 +1,48 @@
+[
+  {
+    "name": "initial",
+    "expected_intent": "new_request",
+    "input": "製造業の企業を探しています。東京都か神奈川県に本社があり、従業員数が500名以上の企業が対象です。",
+    "baseline": {},
+    "expected": {"industry": ["manufacturing"], "headquarters_location": ["Tokyo", "Kanagawa"], "employee_count": {"min": 500}}
+  },
+  {
+    "name": "additional_ai",
+    "expected_intent": "answer",
+    "question": "AI関連の製品やサービスを提供している企業も対象にしますか？",
+    "input": "画像認識や品質検査などのAIサービスを提供している企業がよいです。",
+    "baseline": {"industry": ["manufacturing"], "headquarters_location": ["Tokyo", "Kanagawa"], "employee_count": {"min": 500}},
+    "expected": {"industry": ["manufacturing"], "headquarters_location": ["Tokyo", "Kanagawa"], "employee_count": {"min": 500}, "ai_related": {"required": true, "technologies": ["image_recognition"], "use_cases": ["quality_inspection"]}}
+  },
+  {
+    "name": "clarify_scope",
+    "expected_intent": "answer",
+    "question": "社内利用も含みますか？それとも顧客向け提供企業に限定しますか？",
+    "input": "顧客向けに提供している企業に限定してください。",
+    "baseline": {"industry": ["manufacturing"], "ai_related": {"required": true, "technologies": ["image_recognition"]}},
+    "expected": {"industry": ["manufacturing"], "ai_related": {"required": true, "technologies": ["image_recognition"], "commercial_offering_required": true}}
+  },
+  {
+    "name": "change_location",
+    "expected_intent": "modify",
+    "input": "東京都は対象外にして、神奈川県だけにしてください。",
+    "baseline": {"industry": ["manufacturing"], "headquarters_location": ["Tokyo", "Kanagawa"], "employee_count": {"min": 500}},
+    "expected": {"industry": ["manufacturing"], "headquarters_location": ["Kanagawa"], "employee_count": {"min": 500}}
+  },
+  {
+    "name": "delete_employee_count",
+    "expected_intent": "modify",
+    "input": "従業員数の条件はなくしてください。",
+    "baseline": {"industry": ["manufacturing"], "headquarters_location": ["Tokyo", "Kanagawa"], "employee_count": {"min": 500}},
+    "expected": {"industry": ["manufacturing"], "headquarters_location": ["Tokyo", "Kanagawa"]}
+  },
+  {
+    "name": "ambiguous_ai",
+    "expected_intent": "unclear",
+    "question": "顧客向けにAIサービスを提供している企業に限定しますか？",
+    "input": "AIを使っている企業なら何でもよいです。",
+    "baseline": {"industry": ["manufacturing"], "ai_related": {"required": true}},
+    "expected": {"industry": ["manufacturing"], "ai_related": {"required": true}},
+    "missing": "ai_scope"
+  }
+]
