@@ -1,10 +1,10 @@
 from sklearn.metrics import classification_report
 
-from classifier import QwenMultiLabelClassifier
 from fetch import fetch_news
 from postprocess import Postprocessor
 from preprocess import Preprocessor
 from prompts import UserPromptBuilder
+from workflows import NewsClassificationWorkflow
 
 
 def main() -> None:
@@ -26,8 +26,8 @@ def main() -> None:
     batch_inputs = user_prompt_builder.build(X_batches)
 
     # 3. inference
-    classifier = QwenMultiLabelClassifier(categories, model_name="qwen3:8b")
-    batch_preds = classifier.predict(batch_inputs)
+    workflow = NewsClassificationWorkflow(categories, model_name="qwen3:8b")
+    batch_preds = workflow.run(batch_inputs)
 
     # 4. postprocessing
     postprocessor = Postprocessor()
