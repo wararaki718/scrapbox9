@@ -1,10 +1,9 @@
 from sklearn.metrics import classification_report
-from sklearn.preprocessing import MultiLabelBinarizer
 
-from classify import MultiLabelClassifier
 from fetch import fetch_emotion_dataset
 from postprocess import Postprocessor
 from preprocess import Preprocessor
+from workflows import EmotionClassificationWorkflow
 
 
 def main() -> None:
@@ -21,17 +20,17 @@ def main() -> None:
         emotion_columns,
     )
 
-    # classify the validation set in batches
-    classifier = MultiLabelClassifier(categories=emotion_columns)
-    predictions = classifier.classify(X_validations)
+    # inference (classify -> validate -> retry missing tweets)
+    workflow = EmotionClassificationWorkflow(categories=emotion_columns, max_attempts=3)
+    batch_predictions = workflow.run(X_validations)
 
     # postprocess
     postprocessor = Postprocessor(categories=emotion_columns)
-    postprocessor.fit([emotion_columns])
+    postprocessor.fit(emotion_columns)
 
     Y_preds = postprocessor.transform(
         X_validations,
-        predictions
+        batch_predictions,
     )
 
     # evaluate

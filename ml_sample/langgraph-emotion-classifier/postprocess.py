@@ -1,6 +1,6 @@
 from sklearn.preprocessing import MultiLabelBinarizer
 
-from schema import BatchClassificationResult, Tweet
+from schema import Tweet
 
 
 class Postprocessor:
@@ -13,13 +13,12 @@ class Postprocessor:
     def transform(
         self,
         batches: list[list[Tweet]],
-        outputs: list[BatchClassificationResult],
+        batch_predictions: list[dict[int, list[str]]],
     ) -> list[list[int]]:
         predictions: list[list[str]] = []
-        for batch, output in zip(batches, outputs, strict=True):
-            id2labels = {result.id: result.labels for result in output.results}
+        for batch, id2labels in zip(batches, batch_predictions, strict=True):
             for tweet in batch:
-                labels = id2labels.get(tweet.tweet_id, [])
-                predictions.append(list(dict.fromkeys(labels)))
+                # tweets that stayed unclassified after all retries are treated as having no labels
+                predictions.append(id2labels.get(tweet.tweet_id, []))
         results: list[list[int]] = self._mlb.transform(predictions).tolist()
         return results
