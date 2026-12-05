@@ -16,8 +16,10 @@ def main() -> None:
     dataset = fetch_emotion_dataset()
     preprocessor = Preprocessor()
     X_validations, Y = preprocessor.transform(
-        dataset["validation"].select(range(30)),
+        dataset["validation"],
         emotion_columns,
+        language="En",
+        n_samples=30,
     )
 
     # inference (classify -> validate -> retry missing tweets)
