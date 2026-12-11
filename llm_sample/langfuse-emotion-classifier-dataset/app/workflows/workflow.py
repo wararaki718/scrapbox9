@@ -13,10 +13,11 @@ class EmotionClassificationWorkflow:
         model_name: str="qwen3:8b",
         max_attempts: int=3,
         max_concurrency: int=2,
+        prompt_version: str="v2",
     ) -> None:
         self._max_concurrency = max_concurrency
         self._graph = ClassifierGraphBuilder().build(
-            ClassifyNode(categories, model_name=model_name),
+            ClassifyNode(categories, model_name=model_name, prompt_version=prompt_version),
             ValidateNode(),
             RetryRouter(max_attempts=max_attempts),
         )

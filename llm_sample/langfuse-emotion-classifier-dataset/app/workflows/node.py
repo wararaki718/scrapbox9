@@ -13,6 +13,7 @@ class ClassifyNode:
         self,
         categories: list[str],
         model_name: str="qwen3:8b",
+        prompt_version: str="v2",
     ) -> None:
         # chain can be injected to replace the LLM in tests
         llm = ChatOllama(
@@ -22,10 +23,10 @@ class ClassifyNode:
             reasoning=False,
         )
         structured_llm = llm.with_structured_output(BatchClassificationResult)
-        prompt = SystemPromptBuilder().build(categories)
+        prompt = SystemPromptBuilder(prompt_version).build(categories)
         self._chain: Runnable = prompt | structured_llm
 
-        self._user_prompt_builder = UserPromptBuilder()
+        self._user_prompt_builder = UserPromptBuilder(prompt_version)
 
     def __call__(self, state: ClassifierState) -> ClassifierState:
         # a parse failure is stored as None so that validate keeps all pending tweets for retry
