@@ -23,7 +23,7 @@ class QwenBatchClassifyNode:
         )
         structured_llm = llm.with_structured_output(BatchClassificationResult)
         prompt = SystemPromptTemplateBuilder().build(categories)
-        self._chain = (prompt | structured_llm).with_retry(stop_after_attempt=2)
+        self._chain = prompt | structured_llm
         self._user_prompt_builder = UserPromptBuilder()
 
     def __call__(self, state: ClassifierState) -> ClassifierState:
