@@ -14,7 +14,7 @@ def main() -> None:
     # 1. Fetch and preprocess news data
     test_data = fetch_news(categories)
     preprocessor = Preprocessor()
-    X_batches, y_trues = preprocessor.transform(test_data, n_samples=10, batch_size=5)
+    X_batches, y_trues = preprocessor.transform(test_data, n_samples=20, batch_size=5)
 
     # 2. inference (classify -> validate -> retry missing items)
     short_categories = list(CATEGORY_LABEL_MAP.keys())

@@ -12,12 +12,12 @@ class QwenBatchClassifyNode:
         self,
         categories: list[str],
         model_name: str = "qwen3:8b",
-        num_predict: int = 512,
+        num_predict: int = 256,
     ) -> None:
         llm = ChatOllama(
             model=model_name,
             temperature=0.0,
-            num_ctx=4096,
+            num_ctx=2048,
             num_predict=num_predict,
             reasoning=False,
         )
