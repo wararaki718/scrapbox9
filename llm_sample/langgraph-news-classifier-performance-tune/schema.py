@@ -16,8 +16,8 @@ CATEGORY_LABEL_MAP: dict[CategoryLabel, str] = {
 }
 
 class BatchItemResult(BaseModel):
-    item_id: int
-    category: CategoryLabel
+    iid: int
+    label: CategoryLabel
 
 
 class BatchClassificationResult(BaseModel):

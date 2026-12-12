@@ -43,8 +43,8 @@ class QwenBatchClassifyNode:
         if res is not None:
             for r in res.results:
                 # ignore hallucinated ids and duplicates
-                if r.item_id in pending_ids and r.item_id not in predictions:
-                    predictions[r.item_id] = r.category
+                if r.iid in pending_ids and r.iid not in predictions:
+                    predictions[r.iid] = r.label
 
         return {"predictions": predictions, "attempt": state.get("attempt", 0) + 1}
 
