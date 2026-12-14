@@ -9,7 +9,8 @@ def main() -> None:
     load_dotenv()
     langfuse = get_client()
 
-    items = build_dataset_items(fetch_news(CATEGORIES), n_samples=20)
+    # ドリフト検知の基準分布にも使うため、PSI が安定する程度の件数を登録する
+    items = build_dataset_items(fetch_news(CATEGORIES), n_samples=200)
 
     langfuse.create_dataset(
         name=DATASET_NAME,
