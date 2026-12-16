@@ -18,7 +18,7 @@ def main() -> None:
 
     # 2. inference (classify -> validate -> retry missing items)
     short_categories = list(CATEGORY_LABEL_MAP.keys())
-    workflow = NewsClassificationWorkflow(short_categories, model_name="qwen3:8b", max_attempts=3)
+    workflow = NewsClassificationWorkflow(short_categories, model_name="laya", max_attempts=3)
     batch_preds = workflow.run(X_batches)
 
     # 3. postprocessing

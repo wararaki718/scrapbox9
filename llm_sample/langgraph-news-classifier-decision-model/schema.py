@@ -15,15 +15,6 @@ CATEGORY_LABEL_MAP: dict[CategoryLabel, str] = {
     "politics": "talk.politics.misc",
 }
 
-class BatchItemResult(BaseModel):
-    iid: int
-    label: CategoryLabel
-
-
-class BatchClassificationResult(BaseModel):
-    results: list[BatchItemResult]
-
-
 class News(BaseModel):
     item_id: int
     text: str

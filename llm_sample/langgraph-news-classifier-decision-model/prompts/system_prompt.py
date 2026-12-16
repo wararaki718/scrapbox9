@@ -1,25 +1,19 @@
-from langchain_core.prompts import ChatPromptTemplate
+INSTRUCTIONS = "Which newsgroup does this English newsgroup post belong to?"
 
-SYSTEM_PROMPT_TEMPLATE = """
-あなたは高精度な英語ニュースグループ投稿の分類器です。
-提示される複数のテキスト（ID: 0, 1, ...）それぞれについて、最も適切なカテゴリを1つ選択してください。
+CATEGORY_CRITERIA: dict[str, str] = {
+    "space": "Space exploration, NASA, satellites, rockets, astronomy and planetary missions",
+    "autos": "Cars, engines, driving, vehicle reviews and other automotive topics",
+    "graphics": "Computer graphics, image processing, 3D rendering, GPU and display technology, image file formats",
+    "politics": "Government, elections, law, political ideology and social policy, only when politics is clearly the main topic",
+}
 
-【カテゴリ定義と判定基準】
-- sci.space: 宇宙開発、NASA、衛星、ロケット、天文学、惑星探査に関する話題
-- rec.autos: 自動車、エンジン、運転、車種レビュー、交通・車関連の話題
-- comp.graphics: CG、画像処理、3Dレンダリング、GPU/ディスプレイ技術、画像フォーマットの話題
-- talk.politics.misc: 政府、選挙、法律、政治思想、社会政策など明確に政治議論が主題の話題のみ（迷った場合のデフォルトにしないこと）
 
-出力カテゴリ候補: {categories}
-"""
-
-class SystemPromptTemplateBuilder:
-    def build(self, categories: list[str]) -> ChatPromptTemplate:
-        # prompt
-        system_prompt = SYSTEM_PROMPT_TEMPLATE.format(categories=', '.join(categories))
-
-        prompt_template = ChatPromptTemplate.from_messages([
-            ("system", system_prompt),
-            ("human", "{formatted_news_items}"),
-        ])
-        return prompt_template
+class DecisionQuestionBuilder:
+    def build(self, categories: list[str]) -> dict:
+        return {
+            "category": {
+                "type": "choice",
+                "instructions": INSTRUCTIONS,
+                "criteria": {c: CATEGORY_CRITERIA[c] for c in categories},
+            }
+        }

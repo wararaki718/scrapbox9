@@ -1,50 +1,21 @@
-from langchain_core.exceptions import OutputParserException
-from langchain_ollama import ChatOllama
-from pydantic import ValidationError
-
+from .client import LayaClient
 from .state import ClassifierState
-from prompts import SystemPromptTemplateBuilder, UserPromptBuilder
-from schema import BatchClassificationResult
 
 
-class QwenBatchClassifyNode:
-    def __init__(
-        self,
-        categories: list[str],
-        model_name: str = "qwen3:8b",
-        num_predict: int = 256,
-    ) -> None:
-        llm = ChatOllama(
-            model=model_name,
-            temperature=0.0,
-            num_ctx=2048,
-            num_predict=num_predict,
-            reasoning=False,
-        )
-        structured_llm = llm.with_structured_output(BatchClassificationResult)
-        prompt = SystemPromptTemplateBuilder().build(categories)
-        self._chain = prompt | structured_llm
-        self._user_prompt_builder = UserPromptBuilder()
+class LayaClassifyNode:
+    def __init__(self, laya_client: LayaClient) -> None:
+        self._laya_client = laya_client
 
     def __call__(self, state: ClassifierState) -> ClassifierState:
-        pending_items = state["pending_items"]
-        pending_ids = {item.item_id for item in pending_items}
         predictions = dict(state.get("predictions", {}))
 
-        # A parse failure is treated as "all pending items are missing" so validate can retry them.
-        try:
-            res = self._chain.invoke(
-                {"formatted_news_items": self._user_prompt_builder.format(pending_items)}
-            )
-        except (OutputParserException, ValidationError) as e:
-            print(f"[classify] failed to parse LLM output: {e}")
-            res = None
-
-        if res is not None:
-            for r in res.results:
-                # ignore hallucinated ids and duplicates
-                if r.iid in pending_ids and r.iid not in predictions:
-                    predictions[r.iid] = r.label
+        # A failed item stays unclassified so validate can retry it.
+        for item in state["pending_items"]:
+            if item.item_id in predictions:
+                continue
+            label = self._laya_client.decide(item.text)
+            if label is not None:
+                predictions[item.item_id] = label
 
         return {"predictions": predictions, "attempt": state.get("attempt", 0) + 1}
 
