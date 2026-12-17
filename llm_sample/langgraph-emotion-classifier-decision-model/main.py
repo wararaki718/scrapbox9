@@ -23,7 +23,12 @@ def main() -> None:
     )
 
     # inference (classify -> validate -> retry missing tweets)
-    workflow = EmotionClassificationWorkflow(categories=emotion_columns, max_attempts=3)
+    workflow = EmotionClassificationWorkflow(
+        categories=emotion_columns,
+        model_name="laya",
+        threshold=0.5,
+        max_attempts=3,
+    )
     batch_predictions = workflow.run(X_validations)
 
     # postprocess

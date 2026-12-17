@@ -1,7 +1,7 @@
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
-from .node import ClassifyNode, ValidateNode
+from .node import LayaClassifyNode, ValidateNode
 from .router import RetryRouter
 from .state import ClassifierState
 
@@ -9,7 +9,7 @@ from .state import ClassifierState
 class ClassifierGraphBuilder:
     def build(
         self,
-        classify_node: ClassifyNode,
+        classify_node: LayaClassifyNode,
         validate_node: ValidateNode,
         retry_router: RetryRouter,
     ) -> CompiledStateGraph:
