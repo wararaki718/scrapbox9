@@ -1,7 +1,7 @@
 from builders import PayloadBuilder, QuestionsBuilder
 from client import LayaClient
 from postprocess import Postprocessor
-from schema import TextData, Result
+from schema import Result
 from utils import get_data_labels, show_results
 
 
