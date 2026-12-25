@@ -14,5 +14,5 @@ class Question(BaseModel):
 
 class Payload(BaseModel):
     model: str
-    state: str
+    state: dict[str, str]
     questions: dict[str, Question]

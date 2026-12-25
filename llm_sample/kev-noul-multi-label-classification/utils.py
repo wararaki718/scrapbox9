@@ -1,14 +1,12 @@
 def get_data_criteria() -> tuple[list[str], dict[str, str]]:
     criteria = {
-        "true": "The inquiry is related to billing or payment.",
-        "false": "The inquiry is not related to billing or payment.",
+        "shipping": "Delivery, shipping and package tracking",
+        "billing": "Billing, payment and refunds",
+        "returns": "Returns, exchanges and cancellations",
+        "technical": "Login issues and technical problems",
     }
 
     data = [
-        "My package has not arrived yet.",
-        "I was charged twice for my order.",
-        "I want to return the product.",
-        "I cannot log in to my account.",
-        "My package is missing and I want a refund.",
+        "My package has not arrived. I want to cancel the order and get a refund."
     ]
     return data, criteria

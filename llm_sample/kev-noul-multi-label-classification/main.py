@@ -12,12 +12,12 @@ def main():
     question_builder = QuestionBuilder()
 
     data, criteria = get_data_criteria()
-    question = question_builder.build(criteria)
+    questions = question_builder.build(criteria)
     for text in data:
-        payload = payload_builder.build(text, question)
+        payload = payload_builder.build(text, questions)
         result = client.predict(payload)
-        answer = result["answers"]["billing"]
-        print("Billing probability:", answer["noul"])
+        for label, answer in result["answers"].items():
+            print(f"{label.capitalize()} probability:", answer["noul"])
     print("DONE")
 
 
